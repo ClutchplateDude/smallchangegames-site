@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Small Change Games</title>
+<meta name="description" content="Small Change Games. Coming soon.">
+<meta name="theme-color" content="#05120A">
+<meta property="og:title" content="Small Change Games">
+<meta property="og:description" content="Small Change Games. Coming soon.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 86'%3E%3Cg fill='%2399FFB3'%3E%3Ccircle cx='29.3' cy='30.5' r='13'/%3E%3Ccircle cx='42' cy='52' r='24'/%3E%3Ccircle cx='79.7' cy='30.25' r='16'/%3E%3Ccircle cx='55' cy='17.5' r='8'/%3E%3Ccircle cx='78' cy='59' r='9'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- The menu's starfield: site.js draws it; without JavaScript the page is simply starless. -->
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<main class="stage">
+  <div class="lockup">
+    <!-- The studio card's coin mark (the game's lunar-lander/scripts/pages/studio_card.gd, COINS):
+         each coin whole - fill, edge, ring - back to front, so the big coin covers
+         the small one's ring. They mirror that table coin for coin. -->
+    <svg class="coins" viewBox="0 0 120 86" aria-hidden="true" focusable="false">
+      <g fill="#99FFB3" stroke="#05120A">
+        <circle cx="29.3" cy="30.5" r="13" stroke-width="2.5"/>
+        <circle cx="29.3" cy="30.5" r="8" fill="none" stroke-width="3.2"/>
+        <circle cx="42" cy="52" r="24" stroke-width="2.5"/>
+        <circle cx="42" cy="52" r="15.5" fill="none" stroke-width="3.2"/>
+        <circle cx="79.7" cy="30.25" r="16" stroke-width="2.5"/>
+        <circle cx="79.7" cy="30.25" r="10" fill="none" stroke-width="3.2"/>
+        <circle cx="55" cy="17.5" r="8" stroke-width="2"/>
+        <circle cx="78" cy="59" r="9" stroke-width="2"/>
+      </g>
+    </svg>
+    <div class="words"><span class="w">SMALL</span><span class="w">CHANGE</span></div>
+  </div>
+  <p class="tag">GAMES</p>
+  <!-- The owner's own words; styles.css sets them in caps, the house voice. -->
+  <p class="soon">Coming Soon<span class="dots">...</span></p>
+</main>
+
+<!-- The CRT scanlines over everything (scanlines.gd). -->
+<div class="scanlines" aria-hidden="true"></div>
+
+<script src="site.js"></script>
+</body>
+</html>

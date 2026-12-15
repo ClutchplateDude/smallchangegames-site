@@ -1,0 +1,4 @@
+# LF everywhere (the page was authored on Windows; CRLF would show in every diff)
+* text=auto eol=lf
+# The font is binary - text=auto would corrupt it
+*.ttf binary

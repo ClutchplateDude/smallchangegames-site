@@ -1,0 +1,117 @@
+/* Small Change Games - the parked "Coming Soon" page (issue #361).
+   Design record: docs/design.md
+
+   Every colour and every landscape measure below is the game's own, read from
+   the game repo's lunar-lander/scripts/pages/studio_card.gd, studio.gd,
+   ui_kit.gd and scanlines.gd. Nothing here is tied to those files any more:
+   change the game first, then this file. A game Color(r, g, b) becomes
+   round(c * 255). */
+
+@font-face{
+  font-family:Michroma;
+  src:url('fonts/Michroma-Regular.ttf') format('truetype');
+  font-weight:400;
+  font-display:swap;
+}
+
+:root{
+  color-scheme:dark;
+  /* UiKit.GREEN, UiKit.INK, UiKit.DIM, StudioCard.EDGE_INK */
+  --bg:#05120A;
+  --green:#99FFB3;
+  --ink:#DEFAE6;
+  --dim:#80C799;
+  /* One design px of the studio card: 1/1280 of the viewport's width or 1/800
+     of its height, whichever is smaller, so the whole block always fits. */
+  --u:min(.078125vw,.125vh);
+  /* The card's sizes (StudioCard.FRACS) as px at its 1280 design width */
+  --coins-w:calc(249.6 * var(--u)); /* coins_w 0.195 */
+  --coins-h:calc(178.88 * var(--u)); /* coins_w x BOX.y / BOX.x */
+  --lock-gap:calc(51.2 * var(--u)); /* gap 0.040 */
+  --word:calc(110.08 * var(--u)); /* word 0.086 */
+  --stroke:max(1px,calc(3.072 * var(--u))); /* outline 0.0024 */
+  --tag-size:calc(24.32 * var(--u)); /* tag 0.019 */
+  --tag-gap:calc(33.28 * var(--u)); /* tag_gap 0.026 */
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  /* The card's soft green pool: Studio.POOL_INK at POOL_FROM, fading out across POOL_TO */
+  background:radial-gradient(ellipse 35% 35% at 50% 58%,rgba(25,80,45,.38),rgba(25,80,45,0)) var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stars{position:fixed;inset:0;width:100%;height:100%;display:block}
+.stage{
+  position:relative;z-index:1;min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  animation:cardin .35s linear both; /* StudioCard.FADE_IN_S */
+}
+@keyframes cardin{from{opacity:0}to{opacity:1}}
+
+/* The lockup: the coins beside SMALL over CHANGE, the studio card's own sizes */
+.lockup{
+  display:flex;align-items:center;gap:var(--lock-gap);
+  user-select:none;-webkit-user-select:none;
+}
+.coins{
+  flex:none;width:var(--coins-w);height:var(--coins-h);
+  filter:drop-shadow(0 0 calc(5 * var(--u)) rgba(153,255,179,.55));
+}
+.words{
+  /* Michroma's ink sits low in the browser's line box; this seats it on the coins' middle */
+  position:relative;top:calc(-7.1 * var(--u));
+  font-family:Michroma,system-ui,sans-serif;font-weight:400;
+  font-size:var(--word);line-height:1.22; /* FRACS.pitch */
+  letter-spacing:.06em; /* FRACS.tracking */
+  color:var(--green);
+  white-space:nowrap;
+  filter:drop-shadow(0 0 calc(9 * var(--u)) rgba(153,255,179,.45));
+}
+.w{display:block}
+/* Where a CSS text stroke exists the words are outlined, the card's way;
+   everywhere else they stay solid above - never invisible. */
+@supports (-webkit-text-stroke: 1px #000){
+  .words{color:transparent;-webkit-text-stroke:var(--stroke) var(--green)}
+}
+
+/* The tag line: the card's GAMES (its PRESENTS dropped), the menu's tracked caption */
+.tag{
+  margin:0;margin-top:var(--tag-gap);
+  font-size:var(--tag-size);
+  letter-spacing:.6em;text-indent:.6em;
+  color:var(--dim);white-space:nowrap;
+}
+/* The one thing the page has to say */
+.soon{
+  margin:0;margin-top:calc(54 * var(--u));
+  font-family:Michroma,system-ui,sans-serif;font-weight:400;
+  font-size:calc(44 * var(--u));
+  letter-spacing:.22em;text-indent:.22em;
+  text-transform:uppercase;
+  color:var(--ink);white-space:nowrap;
+  text-shadow:0 0 calc(10 * var(--u)) rgba(153,255,179,.55),0 0 calc(28 * var(--u)) rgba(153,255,179,.22);
+}
+.soon .dots{letter-spacing:.05em}
+
+/* The CRT scanlines over everything: scanlines.gd, a 1 px line every PERIOD_PX at ALPHA */
+.scanlines{
+  position:fixed;inset:0;z-index:5;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px);
+}
+
+/* A phone held upright: the same parts stacked, sized by the narrow width.
+   These are the site's own measures - the card has no upright form. */
+@media (orientation: portrait){
+  :root{--p:min(1vw,.9vh)}
+  .lockup{flex-direction:column;gap:calc(5.5 * var(--p))}
+  .coins{width:calc(36 * var(--p));height:calc(25.8 * var(--p))}
+  .words{top:0;font-size:calc(12.5 * var(--p));text-align:center}
+  .tag{margin-top:calc(4.5 * var(--p));font-size:max(11px,calc(3 * var(--p)))}
+  .soon{margin-top:calc(7 * var(--p));font-size:max(13px,calc(6.6 * var(--p)));letter-spacing:.16em;text-indent:.16em}
+}
+@media (prefers-reduced-motion: reduce){
+  .stage{animation:none}
+}

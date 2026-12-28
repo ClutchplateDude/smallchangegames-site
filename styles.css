@@ -27,7 +27,7 @@
      its own (smaller) on top of --u1. */
   --u1:min(.078125vw,.125vh);
   --u:var(--u1);
-  --p:min(1vw,.9vh); /* a phone held upright: the site's own measures */
+  --p:min(1vw,.9vh,4.6px); /* held upright: the site's own measures, capped so a wide tablet's stay proportionate */
   --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 
@@ -198,7 +198,7 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
    compact so the first screen still holds - the title on one line, the gaps halved. */
 @media (orientation: landscape) and (max-height: 500px){
   .mast{--u:calc(.34 * var(--u1));padding-top:calc(14 * var(--u1))}
-  .game{top:calc(112 * var(--u1));width:calc(700 * var(--u1))}
+  .game{top:calc(126 * var(--u1));width:calc(700 * var(--u1))}
   .title{font-size:calc(40 * var(--u1))}
   .title span{display:inline}
   .kicker{margin-bottom:calc(5 * var(--u1))}
@@ -209,9 +209,9 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 }
 
 /* A phone held upright: the site's own composition (the card has no upright form). The
-   lockup stacks; the game block runs full-width under it; the scene is a band at the
-   bottom - the horizon, the centred pad, the craft descending onto it - so the still
-   craft and the surface stay clear of the words. */
+   lockup stacks; the game block runs full-width under it; the scene fills the screen as
+   one - the horizon, the centred pad, the craft descending onto it from the top; the
+   still pose sits below the words. */
 @media (orientation: portrait){
   .mast{padding-top:calc(6 * var(--p))}
   .lockup{flex-direction:column;gap:calc(4.5 * var(--p))}
@@ -219,13 +219,13 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .words{top:0;font-size:calc(8 * var(--p));text-align:center}
   .tag{margin-top:calc(4.5 * var(--p));font-size:max(11px,calc(3 * var(--p)))}
   .scene[data-frame="landscape"]{display:none}
-  .scene[data-frame="portrait"]{display:block;top:auto;height:62%}
-  .earth{top:12svh;right:5vw;width:20vw;max-width:120px}
+  .scene[data-frame="portrait"]{display:block}
+  .earth{top:7svh;right:5vw;width:16vw;max-width:96px}
   .game{left:6vw;right:6vw;top:calc(64 * var(--p));width:auto}
-  .kicker{font-size:max(10px,calc(3.6 * var(--p)));letter-spacing:.24em;white-space:normal;margin-bottom:calc(3 * var(--p))}
-  .title{font-size:calc(12 * var(--p));-webkit-text-stroke-width:max(1px,calc(.8 * var(--p)));margin-bottom:calc(2 * var(--p))}
+  .kicker{font-size:max(10px,calc(3.6 * var(--p)));letter-spacing:.18em;white-space:normal;margin-bottom:calc(3 * var(--p))}
+  .title{font-size:calc(8.6 * var(--p));-webkit-text-stroke-width:max(1px,calc(.6 * var(--p)));margin-bottom:calc(2 * var(--p))}
   .pitch{font-size:max(14px,calc(4.6 * var(--p)));max-width:none;margin-bottom:calc(2.5 * var(--p))}
-  .btn{font-size:max(9px,calc(3.2 * var(--p)));padding:max(8px,calc(3 * var(--p))) max(10px,calc(4 * var(--p)))}
+  .btn{font-size:max(8px,calc(2.9 * var(--p)));letter-spacing:.14em;padding:max(8px,calc(3 * var(--p))) max(10px,calc(4 * var(--p)))}
   .below{padding-top:48px}
   .grid{grid-template-columns:1fr;gap:40px}
   .doc-page .mast{padding-top:calc(8 * var(--p))}

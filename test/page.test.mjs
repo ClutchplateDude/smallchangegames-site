@@ -61,9 +61,10 @@ test('the page says what the design says, as text', () => {
   assert.deepEqual([btn[1], btn[2]], ['mailto:lutz@smallchangegames.com', 'lutz@smallchangegames.com']);
   assert.deepEqual([...html.matchAll(/<li>(.*?)<\/li>/g)].map((m) => text(m[1])), [
     'Fly your lander down to the moon’s surface and touch down gently, before the fuel runs out.',
-    'Missions grow harder as you go, including a landing at a refueling station.',
-    'New missions are generated as you play, so no two runs are the same.',
-    'Score your landings and compare them on the leaderboards.',
+    'Missions grow harder as you go, with transports, refueling and more.',
+    '40 hand crafted missions',
+    'Daily runs challenge for a highscore per day, no two runs are the same.',
+    'Score your landings, earn medals, and compare them on the leaderboards.',
     'Touch controls built for phones.',
   ]);
   assert.deepEqual([...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => text(m[1])), ['About the game', 'About us']);
@@ -109,7 +110,7 @@ test('the privacy page carries Appendix A: its headings in order, no TODO as tex
   assert.deepEqual(headings, ['Privacy policy', 'What we collect ourselves', 'Advertising in the free mobile version', 'Purchases', 'Leaderboards', 'This website', 'Children', 'Your choices and requests', 'Changes to this policy', 'Contact']);
   const visible = priv.replace(/<!--[\s\S]*?-->/g, '');
   assert.ok(!visible.includes('TODO') && !visible.includes('Google Fonts') && !visible.includes('DRAFT'), 'no draft note, no TODO, no Google Fonts');
-  assert.equal((priv.match(/<!-- TODO:/g) || []).length, 3, 'the three open facts ship as comments');
+  assert.equal((priv.match(/<!-- TODO:/g) || []).length, 1, 'the one open fact left, the age rating, ships as a comment');
   assert.ok(visible.includes("hosted by GitHub Pages, which may log visitors' IP addresses for security.</p>"), 'the website paragraph without the Google-Fonts sentence');
   assert.ok(/<a href="https:\/\/policies\.google\.com\/technologies\/partner-sites" rel="noopener">How Google uses information from sites or apps that use our services<\/a>/.test(priv));
   assert.ok(/<time datetime="2026-12-28">December 28, 2026<\/time>/.test(priv));

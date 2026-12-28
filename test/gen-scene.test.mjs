@@ -66,3 +66,14 @@ test('the scene svg carries the terrain, the pad, the x5 label and the still pos
   assert.ok(p.includes('<line x1="340" y1="1152" x2="460" y2="1152"') && p.includes('<text x="400" y="1180"'));
   assert.ok(p.includes('data-frame="portrait" transform="translate(389.45 767.11) rotate(-0.47)"'));
 });
+
+test('sceneBlock wraps a scene in its markers and inject replaces a page\'s marked scenes in place', () => {
+  const block = gen.sceneBlock('landscape');
+  assert.ok(block.startsWith('<!-- scene:landscape') && block.endsWith('<!-- /scene:landscape -->') && block.includes(gen.sceneSvg('landscape')));
+  const page = '<body>\n<!-- scene:landscape: tools/gen-scene.mjs -->\nold\n<!-- /scene:landscape -->\n<p>x</p>\n<!-- /scene:portrait -->\n<!-- /scene:landscape -->\n';
+  const out = gen.inject(page);
+  assert.ok(out.includes(gen.sceneBlock('landscape')) && !out.includes('old') && out.includes('<p>x</p>'));
+  assert.equal((out.match(/<!-- \/scene:landscape -->/g) || []).length, 2, 'a page without a portrait block keeps its stray markers');
+  const both = gen.inject('<main>\n<!-- scene:landscape -->\n<!-- /scene:landscape -->\n<!-- scene:portrait -->\n<!-- /scene:portrait -->\n</main>');
+  assert.ok(both.includes(gen.sceneBlock('portrait')) && (both.match(/<svg class="scene"/g) || []).length === 2);
+});

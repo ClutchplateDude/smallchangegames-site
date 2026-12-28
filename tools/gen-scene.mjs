@@ -6,6 +6,7 @@
 // LINE_W, PLUME_EDGE_W), ported here; the loop and the plume come from ../site.js. The tests
 // pin every number to what the game printed (test/menu_scene.golden). If the game changes,
 // change the constants below and re-run, then re-paste.
+import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -113,8 +114,25 @@ export function sceneSvg(frame) {
   return `<svg class="scene" data-frame="${frame}" viewBox="0 0 ${d.W} ${d.H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${sceneMarkup(frame)}</svg>`;
 }
 
+// A scene wrapped in its markers for index.html, and the page with every marked scene replaced
+// by the current block - so the scene can be regenerated when the game changes:
+//   node tools/gen-scene.mjs --write
+export function sceneBlock(frame) {
+  return `<!-- scene:${frame}: tools/gen-scene.mjs, from the game's menu_scene.gd and lander.gd -->\n${sceneSvg(frame)}\n<!-- /scene:${frame} -->`;
+}
+export function inject(html) {
+  return Object.keys(DESIGN).reduce((out, frame) => out.replace(new RegExp(`<!-- scene:${frame}[^>]*-->\\n?[\\s\\S]*?<!-- /scene:${frame} -->`), () => sceneBlock(frame)), html);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const frame = process.argv[2] || 'landscape';
-  if (!DESIGN[frame]) throw new Error('usage: node tools/gen-scene.mjs [landscape|portrait]');
-  process.stdout.write(sceneSvg(frame) + '\n');
+  if (process.argv[2] === '--write') {
+    const page = fileURLToPath(new URL('../index.html', import.meta.url));
+    const before = fs.readFileSync(page, 'utf8'), after = inject(before);
+    fs.writeFileSync(page, after);
+    process.stdout.write(JSON.stringify({ wrote: page, changed: before !== after, bytes: after.length }) + '\n');
+  } else {
+    const frame = process.argv[2] || 'landscape';
+    if (!DESIGN[frame]) throw new Error('usage: node tools/gen-scene.mjs [landscape|portrait|--write]');
+    process.stdout.write(sceneSvg(frame) + '\n');
+  }
 }

@@ -124,7 +124,7 @@ test('the privacy page carries Appendix A: its headings in order, no TODO as tex
 
 test('the stylesheet lays out both pages and keeps motion optional', () => {
   for (const s of ['.mast', '.hero', '.scene', '.earth', '.game', '.kicker', '.title', '.pitch', '.btn', '.below', '.grid', '.sec', '.site-foot',
-                   '.doc-page .mast', '.doc h1', '.doc h2', '.updated', '.doc a', 'orientation: portrait', 'max-height: 500px', 'prefers-reduced-motion',
+                   '.doc-page .mast', '.doc h1', '.doc h2', '.updated', '.doc a', 'orientation: portrait', 'max-height: 560px', 'prefers-reduced-motion',
                    'min-height:100svh', 'background:#000', '.mast a', 'outline:']) assert.ok(css.includes(s), s);
   assert.ok(/\.scene\[data-frame="portrait"\]\{display:none\}/.test(css), 'the portrait scene shows only held upright');
   // the parked page's pattern: solid ink by default, the stroke only where @supports has it
@@ -132,4 +132,19 @@ test('the stylesheet lays out both pages and keeps motion optional', () => {
   assert.ok(!css.includes('@supports not'));
   assert.ok(!css.includes('.soon') && !css.includes('.stage'), 'the parked page\'s stage is gone');
   assert.ok(/\.mast\{[^}]*--u:calc\(\.55 \* var\(--u1\)\)/.test(css) && /\.doc-page \.mast\{[^}]*--u:calc\(\.38 \* var\(--u1\)\)/.test(css), 'the masthead\'s two scales');
+});
+
+test('every text size in the short-landscape and portrait blocks has a pixel floor', () => {
+  const block = (re) => re.exec(css)[1];
+  for (const [name, re] of [['short landscape', /@media \(orientation: landscape\) and \(max-height: \d+px\)\{([\s\S]*?)\n\}/], ['portrait', /@media \(orientation: portrait\)\{([\s\S]*?)\n\}/]]) {
+    const decls = [...block(re).matchAll(/(?:^|[;{])\s*(font(?:-size)?)\s*:\s*([^;}]+)/g)].map((m) => m[1] + ':' + m[2].trim());
+    assert.ok(decls.length >= 2, name + ' has text sizes to check');
+    assert.deepEqual(decls.filter((d) => !d.includes('max(')), [], name + ' has a text size without a max() floor');
+  }
+  // the masthead's tag inherits its size from the base rule, so the block must floor it itself;
+  // and the compact layout must reach up to 560 px tall - at 1280 x 501 the full-size block
+  // crossed the surface line
+  const short = /@media \(orientation: landscape\) and \(max-height: (\d+)px\)\{/.exec(css);
+  assert.equal(short[1], '560');
+  assert.ok(/\.tag\{font-size:max\(\d+px,calc\(24\.32 \* var\(--u\)\)\)\}/.test(block(/@media \(orientation: landscape\) and \(max-height: \d+px\)\{([\s\S]*?)\n\}/)));
 });

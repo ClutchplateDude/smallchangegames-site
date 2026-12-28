@@ -23,8 +23,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const WEB = fileURLToPath(new URL('../', import.meta.url)); // the pages' folder, trailing separator kept
 const SHOTS = process.env.SITE_SHOTS || path.join(os.tmpdir(), 'scg-site-shots');
-const VIEWPORTS = [[1440, 900], [1280, 720], [2560, 1080], [844, 390], [390, 844], [820, 1180], [320, 568]];
-const REDUCED = [[390, 844], [1440, 900]];
+// SITE_VIEWPORTS=1280x720,390x844 narrows the run to those; SITE_REDUCED_ONLY=1 runs only the still-pose passes.
+const parse = (s, fallback) => (s ? s.split(',').map((v) => v.split('x').map(Number)) : fallback);
+const VIEWPORTS = parse(process.env.SITE_VIEWPORTS, [[1440, 900], [1280, 720], [2560, 1080], [844, 390], [390, 844], [820, 1180], [320, 568], [568, 320], [1280, 501]]);
+const REDUCED = VIEWPORTS; // the still pose is measured at every viewport - it is the pose that can crop
+const REDUCED_ONLY = process.env.SITE_REDUCED_ONLY === '1';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.webp': 'image/webp',
@@ -175,8 +178,10 @@ export default async function run(page) {
   const results = [];
   try {
     for (const base of [file, httpBase]) {
-      for (const [w, h] of VIEWPORTS) results.push(await check(page, base, 'index.html', w, h, false));
-      for (const [w, h] of VIEWPORTS) results.push(await check(page, base, 'privacy.html', w, h, false));
+      if (!REDUCED_ONLY) {
+        for (const [w, h] of VIEWPORTS) results.push(await check(page, base, 'index.html', w, h, false));
+        for (const [w, h] of VIEWPORTS) results.push(await check(page, base, 'privacy.html', w, h, false));
+      }
       for (const [w, h] of REDUCED) results.push(await check(page, base, 'index.html', w, h, true));
     }
   } finally {

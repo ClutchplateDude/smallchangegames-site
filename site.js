@@ -73,8 +73,9 @@
     portrait: Object.freeze({ START_X: 200, START_Y: 110, LAND_X: 390, GROUND_Y: 1152 }),
   });
   // The still pose - what the page shows before any script runs, and under "reduce
-  // motion": 60% through the descent, in frame on every viewport.
-  var STILL_AT = LOOP.FADE_IN + 0.6 * LOOP.DESCENT;
+  // motion": 70% through the descent, in frame on every viewport and, held upright,
+  // clear of the game block.
+  var STILL_AT = LOOP.FADE_IN + 0.7 * LOOP.DESCENT;
 
   function smoothstep(a, b, x) {
     var t = Math.min(1, Math.max(0, (x - a) / (b - a)));

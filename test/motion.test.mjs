@@ -125,7 +125,7 @@ test('attract_state is the game\'s, pose for pose (the Booster)', () => {
     assert.ok(Math.abs(s.x - p.x) < 1e-3 && Math.abs(s.y - p.y) < 1e-3, `pos at ${p.at}: ${s.x},${s.y} vs ${p.x},${p.y}`);
     assert.ok(Math.abs(s.angle - p.angle) < 1e-5 && Math.abs(s.throttle - p.throttle) < 1e-5 && Math.abs(s.alpha - p.alpha) < 1e-5, `pose at ${p.at}`);
   }
-  assert.ok(Math.abs(site.STILL_AT - 6.2) < 1e-9);
+  assert.ok(Math.abs(site.STILL_AT - 7.1) < 1e-9, "70% of the descent");
 });
 
 test('rest_y, the loop\'s constants and the portrait frame', () => {
@@ -155,10 +155,10 @@ const fakeEl = () => { const attrs = {}; return { attrs, setAttribute(k, v) { at
 test('poseCraft writes the game\'s pose - transform, opacity and plume - and hides the plume at rest', () => {
   const group = fakeEl(), plume = fakeEl();
   site.poseCraft({ group, plume, frame: 'landscape' }, site.STILL_AT, 3);
-  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)');
+  assert.equal(group.attrs.transform, 'translate(890 513.03) rotate(0)');
   assert.equal(group.attrs.opacity, '1');
   assert.equal(plume.attrs.visibility, 'visible');
-  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,85.19');
+  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,73.32');
   assert.ok(/^rgba\(\d+,\d+,\d+,0\.9\)$/.test(plume.attrs.fill) && /^rgba\(\d+,\d+,\d+,0\.95\)$/.test(plume.attrs.stroke), plume.attrs.fill + ' ' + plume.attrs.stroke);
   site.poseCraft({ group, plume, frame: 'landscape' }, 10, 3);
   assert.equal(group.attrs.transform, 'translate(890 624.06) rotate(0)');
@@ -177,11 +177,11 @@ test('start never poses the craft under reduced motion; with motion every frame 
   assert.equal(still.attrs.transform, undefined, 'no pose written without motion');
   const group = fakeEl(), plume = fakeEl(); let frame = null, t = 0;
   site.start({ canvas: fakeCanvas().canvas, targets: [], crafts: [{ group, plume, frame: 'landscape' }], reducedMotion: false, raf: (f) => { frame = f; }, now: () => t, size: () => [1280, 720], dpr: () => 1 });
-  t = 6.2; frame();
-  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)');
-  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,86.11');
+  t = 7.1; frame();
+  assert.equal(group.attrs.transform, 'translate(890 513.03) rotate(0)');
+  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,65.53');
   t = 10.5; frame();
   assert.equal(plume.attrs.visibility, 'hidden', 'at rest the engine is off');
-  t = 6.2 + 13.1; frame();
-  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)', 'the loop wraps');
+  t = 7.1 + 13.1; frame();
+  assert.equal(group.attrs.transform, 'translate(890 513.03) rotate(0)', 'the loop wraps');
 });

@@ -40,8 +40,8 @@ test('the Booster\'s line art is the game\'s: 14 polylines in the menu\'s order,
 
 test('the craft markup bakes a pose: the still pose with its plume, the rest pose without', () => {
   const g = gen.craftMarkup(site.attract_state(site.STILL_AT), 3, gen.DESIGN.landscape);
-  assert.ok(g.startsWith('<g class="craft" data-frame="landscape" transform="translate(889.45 443.11) rotate(-0.47)" opacity="1">'), g.slice(0, 140));
-  assert.ok(g.includes('<polygon class="plume" points="-14.4,23.04 14.4,23.04 0,85.19" fill="rgba(61,244,110,0.9)" stroke="rgba(176,244,200,0.95)" stroke-width="6" stroke-linejoin="round" visibility="visible"/>'), g.slice(140, 420));
+  assert.ok(g.startsWith('<g class="craft" data-frame="landscape" transform="translate(890 513.03) rotate(0)" opacity="1">'), g.slice(0, 140));
+  assert.ok(g.includes('<polygon class="plume" points="-14.4,23.04 14.4,23.04 0,73.32" fill="rgba(61,244,110,0.9)" stroke="rgba(176,244,200,0.95)" stroke-width="6" stroke-linejoin="round" visibility="visible"/>'), g.slice(140, 420));
   assert.equal((g.match(/<polyline /g) || []).length, 14);
   assert.ok(g.includes('<polyline data-part="BOOSTER_BODY" points="-12.1,-103.68 12.1,-103.68 12.1,-20.16 -12.1,-20.16 -12.1,-103.68"/>'), 'the hull at 28.8 px per metre, shifted by -0.7 m');
   assert.ok(g.includes('stroke="rgb(240,245,255)" stroke-width="4.8"'));
@@ -60,11 +60,11 @@ test('the scene svg carries the terrain, the pad, the x5 label and the still pos
   assert.ok(l.includes(`<path data-part="groundFill" d="${t.groundFill}" fill="#000"/>`));
   assert.ok(l.includes(`<path data-part="ground" d="${t.ground}" fill="none" stroke="${gen.COLORS.GROUND}" stroke-width="2" stroke-linejoin="round"/>`));
   assert.ok(l.includes('<g data-part="pad"><line x1="830" y1="652" x2="950" y2="652" stroke="#DEFAE6" stroke-width="4"/><line x1="830" y1="646" x2="830" y2="654" stroke="#DEFAE6" stroke-width="2"/><line x1="950" y1="646" x2="950" y2="654" stroke="#DEFAE6" stroke-width="2"/><text x="890" y="680" text-anchor="middle" font-family="Michroma,system-ui,sans-serif" font-size="13" letter-spacing="2" fill="#DEFAE6">x5</text></g>'));
-  assert.ok(l.includes('data-frame="landscape" transform="translate(889.45 443.11)') && l.endsWith('</g></svg>'));
+  assert.ok(l.includes('data-frame="landscape" transform="translate(890 513.03)') && l.endsWith('</g></svg>'));
   const p = gen.sceneSvg('portrait');
   assert.ok(p.startsWith('<svg class="scene" data-frame="portrait" viewBox="0 0 800 1280"'));
   assert.ok(p.includes('<line x1="340" y1="1152" x2="460" y2="1152"') && p.includes('<text x="400" y="1180"'));
-  assert.ok(p.includes('data-frame="portrait" transform="translate(389.45 767.11) rotate(-0.47)"'));
+  assert.ok(p.includes('data-frame="portrait" transform="translate(390 905.03) rotate(0)"'));
 });
 
 test('sceneBlock wraps a scene in its markers and inject replaces a page\'s marked scenes in place', () => {

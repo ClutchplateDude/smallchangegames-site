@@ -26,7 +26,7 @@ export function parseGolden(text) {
       case 'poly': g.polys[rest[0]] = pairs(rest[1]); break;
       case 'plume': {
         const m = body.match(/^(\d+) (\S+) (\([^)]*\)) (\([^)]*\)) (\S+)$/);
-        g.plumes.push({ tick: Number(m[1]), tri: m[2].split(' ').map((p) => p.split(',').map(Number)), fill: tuple(m[3]), edge: tuple(m[4]), edgeW: Number(m[5]) });
+        g.plumes.push({ tick: Number(m[1]), tri: m[2].split(/[;\s]+/).map((p) => p.split(',').map(Number)), fill: tuple(m[3]), edge: tuple(m[4]), edgeW: Number(m[5]) });
         break;
       }
       case 'glow': g.glows.set(Number(rest[0]), Number(rest[1])); break;

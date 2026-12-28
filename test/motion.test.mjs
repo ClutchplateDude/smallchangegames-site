@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { GOLDEN as MENU } from './golden.mjs'; // the scene fixture - GOLDEN here is the starfield's
 
 const require = createRequire(import.meta.url);
 const site = require(fileURLToPath(new URL('../site.js', import.meta.url))); // must neither throw nor start anything here
@@ -113,4 +114,36 @@ test('a resized window re-sizes the canvas and spreads the stars over the new wi
 test('nothing leaves the page: site.js references no URL', () => {
   const js = readFileSync(new URL('../site.js', import.meta.url), 'utf8');
   assert.deepEqual([...js.matchAll(/\bhttps?:\/\/[^\s"'<>)]+/g)].map((m) => m[0]), []);
+});
+
+// --- the menu's descent loop (menu_scene.gd attract_state) and the plume (lander.gd plume_draw), pinned to the game ---
+
+test('attract_state is the game\'s, pose for pose (the Booster)', () => {
+  for (const p of MENU.poses) {
+    const s = site.attract_state(p.at);
+    // Godot keeps a Vector2 in 32 bits, so positions agree to ~1e-4 px, the scalar pose exactly
+    assert.ok(Math.abs(s.x - p.x) < 1e-3 && Math.abs(s.y - p.y) < 1e-3, `pos at ${p.at}: ${s.x},${s.y} vs ${p.x},${p.y}`);
+    assert.ok(Math.abs(s.angle - p.angle) < 1e-5 && Math.abs(s.throttle - p.throttle) < 1e-5 && Math.abs(s.alpha - p.alpha) < 1e-5, `pose at ${p.at}`);
+  }
+  assert.ok(Math.abs(site.STILL_AT - 6.2) < 1e-9);
+});
+
+test('rest_y, the loop\'s constants and the portrait frame', () => {
+  assert.equal(site.rest_y(), MENU.rest);
+  assert.deepEqual({ ...site.LOOP }, { FADE_IN: 0.8, DESCENT: 9, REST: 2.6, FADE_OUT: 0.7, LOOP: 13.1, ARRIVE: 0.7, LEAN_MAX: 0.4, CRUISE_THR: 0.45, TOUCH_THR: 0.05 });
+  assert.equal(site.SCENE.PX_PER_M, site.SCENE.PPM * site.SCENE.CRAFT_SCALE);
+  const r = site.attract_state(site.LOOP.FADE_IN + site.LOOP.DESCENT, site.FRAMES.portrait);
+  assert.ok(Math.abs(r.x - 390) < 1e-9 && Math.abs(r.y - site.rest_y(1152)) < 1e-9 && r.throttle === 0 && r.alpha === 1);
+  const f = site.attract_state(0, site.FRAMES.portrait); // the fade-in begins at the portrait start point
+  assert.deepEqual([f.x, f.y, f.alpha], [200, 110, 0]);
+});
+
+test('plume_glow and plume_draw are the game\'s, tick for tick', () => {
+  for (const [t, g] of MENU.glows) assert.ok(Math.abs(site.plume_glow(t) - g) < 1e-6, `glow ${t}`);
+  for (const p of MENU.plumes) {
+    const d = site.plume_draw(p.tick, 0.45);
+    d.tri.forEach((pt, i) => assert.ok(Math.abs(pt[0] * site.SCENE.PPM - p.tri[i][0]) < 1e-5 && Math.abs(pt[1] * site.SCENE.PPM - p.tri[i][1]) < 1e-5, `tri ${p.tick}`));
+    [d.fill, d.edge].forEach((c, k) => c.forEach((v, i) => assert.ok(Math.abs(v - (k ? p.edge : p.fill)[i]) < 6e-4, `colour ${p.tick}`)));
+    assert.equal(d.edgeW, p.edgeW);
+  }
 });

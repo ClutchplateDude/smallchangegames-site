@@ -1,11 +1,12 @@
-/* Small Change Games - the parked "Coming Soon" page (issue #361).
-   Design record: docs/design.md
+/* Small Change Games - the studio's site: the home page and the privacy policy
+   (docs/superpowers/specs/2026-12-28-studio-site-design.md). It grew from the parked
+   "Coming Soon" page (docs/design.md, issue #361); everything that record says about the
+   screen, the lockup, the starfield, the shimmer and the scanlines still holds.
 
-   Every colour and every landscape measure below is the game's own, read from
-   the game repo's lunar-lander/scripts/pages/studio_card.gd, studio.gd,
-   ui_kit.gd and scanlines.gd. Nothing here is tied to those files any more:
-   change the game first, then this file. A game Color(r, g, b) becomes
-   round(c * 255). */
+   Every colour and every landscape measure below is the game's own, read from the game
+   repo's lunar-lander/scripts/pages/studio_card.gd, studio.gd, ui_kit.gd, scanlines.gd and
+   menu_scene.gd. Nothing here is tied to those files: change the game first, then this file.
+   A game Color(r, g, b) becomes round(c * 255). */
 
 @font-face{
   font-family:Michroma;
@@ -21,17 +22,13 @@
   --green:#99FFB3;
   --ink:#DEFAE6;
   --dim:#80C799;
-  /* One design px of the studio card: 1/1280 of the viewport's width or 1/800
-     of its height, whichever is smaller, so the whole block always fits. */
-  --u:min(.078125vw,.125vh);
-  /* The card's sizes (StudioCard.FRACS) as px at its 1280 design width */
-  --coins-w:calc(249.6 * var(--u)); /* coins_w 0.195 */
-  --coins-h:calc(178.88 * var(--u)); /* coins_w x BOX.y / BOX.x */
-  --lock-gap:calc(51.2 * var(--u)); /* gap 0.040 */
-  --word:calc(110.08 * var(--u)); /* word 0.086 */
-  --stroke:max(1px,calc(3.072 * var(--u))); /* outline 0.0024 */
-  --tag-size:calc(24.32 * var(--u)); /* tag 0.019 */
-  --tag-gap:calc(33.28 * var(--u)); /* tag_gap 0.026 */
+  /* One design px of the studio card: 1/1280 of the viewport's width or 1/800 of its
+     height, whichever is smaller. --u is the scale a subtree draws at: the masthead sets
+     its own (smaller) on top of --u1. */
+  --u1:min(.078125vw,.125vh);
+  --u:var(--u1);
+  --p:min(1vw,.9vh); /* a phone held upright: the site's own measures */
+  --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 
 *{box-sizing:border-box}
@@ -40,31 +37,39 @@ body{
   /* The card's soft green pool: Studio.POOL_INK at POOL_FROM, fading out across POOL_TO */
   background:radial-gradient(ellipse 35% 35% at 50% 58%,rgba(25,80,45,.38),rgba(25,80,45,0)) var(--bg);
   color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:var(--sys);
   -webkit-font-smoothing:antialiased;
 }
 #stars{position:fixed;inset:0;width:100%;height:100%;display:block}
-.stage{
-  position:relative;z-index:1;min-height:100vh;min-height:100svh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  animation:cardin .35s linear both; /* StudioCard.FADE_IN_S */
-}
-@keyframes cardin{from{opacity:0}to{opacity:1}}
+@keyframes cardin{from{opacity:0}to{opacity:1}} /* StudioCard.FADE_IN_S */
 
-/* The lockup: the coins beside SMALL over CHANGE, the studio card's own sizes */
+/* The masthead: the studio card's lockup at 0.55 of its scale, over the first screen's
+   sky on the home page; in flow on the privacy page. */
+.mast{
+  position:absolute;top:0;left:0;right:0;z-index:2;
+  --u:calc(.55 * var(--u1));
+  padding-top:calc(24 * var(--u1));
+  display:flex;flex-direction:column;align-items:center;
+  pointer-events:none;
+  animation:cardin .35s linear both;
+}
+.mast a{display:block;color:inherit;text-decoration:none;pointer-events:auto}
 .lockup{
-  display:flex;align-items:center;gap:var(--lock-gap);
+  /* The lockup: the coins beside SMALL over CHANGE, the studio card's own sizes */
+  display:flex;align-items:center;gap:calc(51.2 * var(--u)); /* FRACS.gap */
   user-select:none;-webkit-user-select:none;
+  --stroke:max(1px,calc(3.072 * var(--u))); /* FRACS.outline */
 }
 .coins{
-  flex:none;width:var(--coins-w);height:var(--coins-h);
+  flex:none;width:calc(249.6 * var(--u));height:calc(178.88 * var(--u)); /* FRACS.coins_w x BOX */
   filter:drop-shadow(0 0 calc(5 * var(--u)) rgba(153,255,179,.55));
 }
 .words{
   /* Michroma's ink sits low in the browser's line box; this seats it on the coins' middle */
   position:relative;top:calc(-7.1 * var(--u));
   font-family:Michroma,system-ui,sans-serif;font-weight:400;
-  font-size:var(--word);line-height:1.22; /* FRACS.pitch */
+  font-size:calc(110.08 * var(--u)); /* FRACS.word */
+  line-height:1.22; /* FRACS.pitch */
   letter-spacing:.06em; /* FRACS.tracking */
   color:var(--green);
   white-space:nowrap;
@@ -76,25 +81,112 @@ body{
 @supports (-webkit-text-stroke: 1px #000){
   .words{color:transparent;-webkit-text-stroke:var(--stroke) var(--green)}
 }
-
-/* The tag line: the card's GAMES (its PRESENTS dropped), the menu's tracked caption */
 .tag{
-  margin:0;margin-top:var(--tag-gap);
-  font-size:var(--tag-size);
+  /* the card's GAMES (its PRESENTS dropped), the menu's tracked caption */
+  margin:0;margin-top:calc(33.28 * var(--u)); /* FRACS.tag_gap */
+  font-size:calc(24.32 * var(--u)); /* FRACS.tag */
   letter-spacing:.6em;text-indent:.6em;
-  color:var(--dim);white-space:nowrap;
+  color:var(--dim);white-space:nowrap;text-align:center;
 }
-/* The one thing the page has to say */
-.soon{
-  margin:0;margin-top:calc(54 * var(--u));
+
+/* The first screen: the game's main-menu scene behind the game block */
+.hero{
+  position:relative;z-index:1;min-height:100vh;min-height:100svh;overflow:hidden;
+  animation:cardin .35s linear both;
+}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene[data-frame="portrait"]{display:none} /* held upright only (below) */
+/* Earth hangs top right, its own layer, never cropped by the scene's box: at 1280 x 800
+   exactly the menu's (1100, 150) at r 54 with its halo, elsewhere near it, never tiny */
+.earth{
+  position:absolute;z-index:1;
+  width:clamp(72px,calc(127.44 * var(--u1)),160px);height:auto;
+  top:clamp(16px,calc(86.28 * var(--u1)),120px);
+  right:clamp(16px,calc(116.28 * var(--u1)),160px);
+}
+.game{position:absolute;z-index:1;left:calc(96 * var(--u1));top:calc(196 * var(--u1));width:calc(560 * var(--u1))}
+/* The owner's own words; caps are the house voice */
+.kicker{
+  margin:0 0 calc(12 * var(--u1));
+  font:600 max(11px,calc(13 * var(--u1)))/1.2 var(--sys);
+  letter-spacing:.32em;text-transform:uppercase;color:var(--dim);white-space:nowrap;
+}
+.title{
+  margin:0 0 calc(16 * var(--u1));
   font-family:Michroma,system-ui,sans-serif;font-weight:400;
-  font-size:calc(44 * var(--u));
-  letter-spacing:.22em;text-indent:.22em;
-  text-transform:uppercase;
-  color:var(--ink);white-space:nowrap;
-  text-shadow:0 0 calc(10 * var(--u)) rgba(153,255,179,.55),0 0 calc(28 * var(--u)) rgba(153,255,179,.22);
+  font-size:calc(46 * var(--u1));line-height:1.15; /* Michroma is wide: two lines, game-logo style */
+  letter-spacing:.06em;text-transform:uppercase;color:var(--green);white-space:nowrap;
+  filter:drop-shadow(0 0 calc(7 * var(--u1)) rgba(153,255,179,.45));
 }
-.soon .dots{letter-spacing:.05em}
+.title span{display:block}
+@supports (-webkit-text-stroke: 1px #000){
+  .title{color:transparent;-webkit-text-stroke:max(1px,calc(2.4 * var(--u1))) var(--green)}
+}
+.pitch{
+  margin:0 0 calc(22 * var(--u1));max-width:24em;
+  font-size:max(14px,calc(17 * var(--u1)));line-height:1.6;color:var(--ink);
+}
+.btn{
+  display:inline-block;padding:calc(12 * var(--u1)) calc(18 * var(--u1));
+  border:1px solid var(--green);color:var(--green);
+  font:400 max(10px,calc(11 * var(--u1))) Michroma,system-ui,sans-serif;
+  letter-spacing:.2em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
+  box-shadow:0 0 14px rgba(153,255,179,.22),inset 0 0 14px rgba(153,255,179,.08);
+}
+.btn:hover{background:rgba(153,255,179,.1)}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* Under the surface line, inside the moon: black rock over the fixed stars (the game's own
+   rule - no star shows inside the moon) */
+.below{position:relative;z-index:1;background:#000;padding:72px max(5vw,16px) 72px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;max-width:1100px;margin:0 auto}
+.sec{
+  margin:0 0 24px;
+  font:400 22px/1.3 Michroma,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);filter:drop-shadow(0 0 6px rgba(153,255,179,.4));
+}
+@supports (-webkit-text-stroke: 1px #000){
+  .sec{color:transparent;-webkit-text-stroke:1.4px var(--green)}
+}
+.below ul{list-style:none;margin:0;padding:0}
+.below li{position:relative;padding-left:26px;margin:0 0 14px;font-size:17px;line-height:1.55;color:var(--ink)}
+.below li::before{ /* a coin-dot marker */
+  content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px rgba(153,255,179,.7);
+}
+.below p{margin:0 0 18px;font-size:17px;line-height:1.6;color:var(--dim)}
+.below a,.doc a{color:var(--green);text-decoration:underline;text-decoration-color:rgba(153,255,179,.5);text-underline-offset:3px}
+.site-foot{
+  position:relative;z-index:1;background:#000;
+  padding:30px max(5vw,16px);text-align:center;
+  font:400 11px Michroma,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);
+  border-top:1px solid rgba(153,255,179,.18);
+}
+.site-foot a{color:var(--dim);text-decoration:none}
+.site-foot a:hover{color:var(--ink)}
+
+/* The privacy page: a document in the sky */
+.doc-page .mast{
+  position:relative;--u:calc(.38 * var(--u1));padding-top:calc(28 * var(--u1));
+  pointer-events:auto;
+}
+.doc{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:40px 16px 72px;animation:cardin .35s linear both}
+.doc h1{
+  margin:0 0 10px;font:400 40px/1.15 Michroma,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--green);filter:drop-shadow(0 0 8px rgba(153,255,179,.45));
+}
+@supports (-webkit-text-stroke: 1px #000){
+  .doc h1{color:transparent;-webkit-text-stroke:2.2px var(--green)}
+}
+.updated{margin:0 0 30px;font:400 11px Michroma,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.doc h2{
+  margin:34px 0 10px;font:400 18px/1.3 Michroma,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--green);text-shadow:0 0 10px rgba(153,255,179,.35);
+}
+.doc p,.doc li{font-size:17px;line-height:1.65;color:var(--ink)}
+.doc p{margin:0 0 16px}
+.doc ul{margin:0 0 16px;padding-left:22px}
+.doc li{margin-bottom:8px}
 
 /* The CRT scanlines over everything: scanlines.gd, a 1 px line every PERIOD_PX at ALPHA */
 .scanlines{
@@ -102,16 +194,42 @@ body{
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px);
 }
 
-/* A phone held upright: the same parts stacked, sized by the narrow width.
-   These are the site's own measures - the card has no upright form. */
+/* A short landscape window (a phone held sideways): the masthead and the game block
+   compact so the first screen still holds - the title on one line, the gaps halved. */
+@media (orientation: landscape) and (max-height: 500px){
+  .mast{--u:calc(.34 * var(--u1));padding-top:calc(14 * var(--u1))}
+  .game{top:calc(112 * var(--u1));width:calc(700 * var(--u1))}
+  .title{font-size:calc(40 * var(--u1))}
+  .title span{display:inline}
+  .kicker{margin-bottom:calc(5 * var(--u1))}
+  .title{margin-bottom:calc(7 * var(--u1))}
+  .pitch{margin-bottom:calc(9 * var(--u1));max-width:none;font-size:max(13px,calc(15 * var(--u1)))}
+  .btn{padding:calc(8 * var(--u1)) calc(12 * var(--u1))}
+  .earth{width:clamp(56px,calc(100 * var(--u1)),96px);top:calc(12 * var(--u1))}
+}
+
+/* A phone held upright: the site's own composition (the card has no upright form). The
+   lockup stacks; the game block runs full-width under it; the scene is a band at the
+   bottom - the horizon, the centred pad, the craft descending onto it - so the still
+   craft and the surface stay clear of the words. */
 @media (orientation: portrait){
-  :root{--p:min(1vw,.9vh)}
-  .lockup{flex-direction:column;gap:calc(5.5 * var(--p))}
-  .coins{width:calc(36 * var(--p));height:calc(25.8 * var(--p))}
-  .words{top:0;font-size:calc(12.5 * var(--p));text-align:center}
+  .mast{padding-top:calc(6 * var(--p))}
+  .lockup{flex-direction:column;gap:calc(4.5 * var(--p))}
+  .coins{width:calc(20 * var(--p));height:calc(14.35 * var(--p))}
+  .words{top:0;font-size:calc(8 * var(--p));text-align:center}
   .tag{margin-top:calc(4.5 * var(--p));font-size:max(11px,calc(3 * var(--p)))}
-  .soon{margin-top:calc(7 * var(--p));font-size:max(13px,calc(6.6 * var(--p)));letter-spacing:.16em;text-indent:.16em}
+  .scene[data-frame="landscape"]{display:none}
+  .scene[data-frame="portrait"]{display:block;top:auto;height:62%}
+  .earth{top:12svh;right:5vw;width:20vw;max-width:120px}
+  .game{left:6vw;right:6vw;top:calc(64 * var(--p));width:auto}
+  .kicker{font-size:max(10px,calc(3.6 * var(--p)));letter-spacing:.24em;white-space:normal;margin-bottom:calc(3 * var(--p))}
+  .title{font-size:calc(12 * var(--p));-webkit-text-stroke-width:max(1px,calc(.8 * var(--p)));margin-bottom:calc(2 * var(--p))}
+  .pitch{font-size:max(14px,calc(4.6 * var(--p)));max-width:none;margin-bottom:calc(2.5 * var(--p))}
+  .btn{font-size:max(9px,calc(3.2 * var(--p)));padding:max(8px,calc(3 * var(--p))) max(10px,calc(4 * var(--p)))}
+  .below{padding-top:48px}
+  .grid{grid-template-columns:1fr;gap:40px}
+  .doc-page .mast{padding-top:calc(8 * var(--p))}
 }
 @media (prefers-reduced-motion: reduce){
-  .stage{animation:none}
+  .mast,.hero,.doc{animation:none}
 }

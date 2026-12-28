@@ -121,3 +121,15 @@ test('the privacy page carries Appendix A: its headings in order, no TODO as tex
   assert.equal((priv.match(/aria-hidden="true"/g) || []).length, 3, 'stars, coins, scanlines');
   assert.match(priv, /<script src="site\.js"><\/script>/);
 });
+
+test('the stylesheet lays out both pages and keeps motion optional', () => {
+  for (const s of ['.mast', '.hero', '.scene', '.earth', '.game', '.kicker', '.title', '.pitch', '.btn', '.below', '.grid', '.sec', '.site-foot',
+                   '.doc-page .mast', '.doc h1', '.doc h2', '.updated', '.doc a', 'orientation: portrait', 'max-height: 500px', 'prefers-reduced-motion',
+                   'min-height:100svh', 'background:#000', '.mast a', 'outline:']) assert.ok(css.includes(s), s);
+  assert.ok(/\.scene\[data-frame="portrait"\]\{display:none\}/.test(css), 'the portrait scene shows only held upright');
+  // the parked page's pattern: solid ink by default, the stroke only where @supports has it
+  assert.equal((css.match(/@supports \(-webkit-text-stroke: 1px #000\)\{/g) || []).length, 4, 'words, title, section headings, the policy title');
+  assert.ok(!css.includes('@supports not'));
+  assert.ok(!css.includes('.soon') && !css.includes('.stage'), 'the parked page\'s stage is gone');
+  assert.ok(/\.mast\{[^}]*--u:calc\(\.55 \* var\(--u1\)\)/.test(css) && /\.doc-page \.mast\{[^}]*--u:calc\(\.38 \* var\(--u1\)\)/.test(css), 'the masthead\'s two scales');
+});

@@ -88,9 +88,10 @@
   }
 
   // The craft's pose at loop time `at` (0..LOOP): x, y in design px, angle in rad,
-  // throttle 0..1, alpha 0..1. Pure - the same time gives the same pose.
+  // throttle 0..1, alpha 0..1. `frame` is a FRAMES entry or its key. Pure - the same
+  // time gives the same pose.
   function attract_state(at, frame) {
-    var f = frame || FRAMES.landscape;
+    var f = FRAMES[frame] || frame || FRAMES.landscape;
     var lx = f.LAND_X, ly = rest_y(f.GROUND_Y);
     if (at < LOOP.FADE_IN) {
       return { x: f.START_X, y: f.START_Y, angle: -LOOP.LEAN_MAX, throttle: LOOP.CRUISE_THR, alpha: at / LOOP.FADE_IN };

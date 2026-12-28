@@ -2,3 +2,4 @@
 * text=auto eol=lf
 # The font is binary - text=auto would corrupt it
 *.ttf binary
+*.webp binary

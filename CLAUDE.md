@@ -1,6 +1,6 @@
 # smallchangegames-site
 
-The website of **Small Change Games**, the studio behind *Lunar Commander*. Two pages, in the game's dark green monitor look: the home page - the studio's lockup as a masthead, the game with its description and the contact email, and the game's own main-menu scene behind them, the **Booster** flying the menu's descent onto the pad - and `privacy.html`, the privacy policy. Under the surface line the home page goes inside the moon with *About the game*, *About us* and the footer.
+The website of **Small Change Games**, the studio behind *Lunar Commander*. Two pages, in the game's dark green monitor look: the home page - the studio's lockup as a masthead, the game with its description, and the game's own main-menu scene behind them, the **Booster** flying the menu's descent onto the pad - and `privacy.html`, the privacy policy. Under the surface line the home page goes inside the moon with *About the game*, *About us* (where the contact address lives) and the footer.
 
 `docs/design.md` is the record of the parked "Coming Soon" page it grew from; `docs/superpowers/specs/2026-12-28-studio-site-design.md` (with its figure) is the design of the site as it is.
 
@@ -20,14 +20,14 @@ Static files at the repo root. No framework, no build step, no server code.
 | `test/` | the tests, the Godot probe and its golden fixture, the browser check - nothing here ships |
 | `README.md` | preview, test, regenerate, deploy |
 
-**Deploy** is an upload: `index.html`, `privacy.html`, `styles.css`, `site.js`, `img/` and `fonts/` to the web root. Any static host serves it, under any path prefix.
+**Deploy** is a merge to `main`: GitHub Pages publishes the branch's root at smallchangegames.com, about a minute after the merge (a returning browser may hold the previous `styles.css` and `site.js` for up to ten minutes; a hard reload shows the new page). Any static host serves the same files - `index.html`, `privacy.html`, `styles.css`, `site.js`, `img/` and `fonts/` - under any path prefix.
 
 ## Rules the pages live by
 
 - **Self-contained.** The pages make no request except for their own files: no CDN, no Google Fonts, no analytics, no cookie. The only `http(s)://` in the sources are the SVG namespace inside the favicon's data URI, the Open Graph URL, and the policy's one outbound link - metadata and an anchor, never a request.
 - **Relative URLs only, and `site.js` stays a classic script.** ES modules do not load from `file://`, and the pages must open from disk (double-click; verified in Chrome and Edge, the separate font and Earth files included). Links between the pages name the file (`index.html`, `privacy.html`), never the folder.
 - **The words are real text** - `SMALL`, `CHANGE`, `GAMES`, `Lunar Commander`, `Coming Soon...`, the sections, the policy - and the coins, the scene and Earth are decoration (`aria-hidden`, empty `alt`). `Coming Soon...` is the owner's wording; CSS sets it in caps.
-- **Nothing is collected.** No analytics, no cookie, no request to anyone else's server. The LLC is formed and the email is live, so the contact address, the © footer and the privacy policy are published; store and social links wait until they exist, and the policy's open facts (the game's own data, the leaderboard service, the age rating) ship as HTML comments until the owner decides them.
+- **Nothing is collected.** No analytics, no cookie, no request to anyone else's server. The LLC is formed and the email is live, so the contact address, the © footer and the privacy policy are published; store and social links wait until they exist, and the policy's one open fact left, the age rating, ships as an HTML comment until the owner decides it.
 - **Motion is optional.** Without JavaScript the pages are starless and still - the scene is drawn, the craft in its still pose. Under `prefers-reduced-motion` the stars draw once, nothing shimmers, the craft does not move.
 - **Michroma is OFL:** `fonts/OFL.txt` stays published beside the font.
 
@@ -55,7 +55,7 @@ The pages are a vector redraw of the game's studio card (`game-01`, `lunar-lande
 
 - **Preview:** double-click `index.html` or `privacy.html`, or `npx serve .`
 - **Tests** (Node 22+, no dependencies), from the repo root: `node --test "test/*.test.mjs"`. Quote the glob - a directory positional does not run the files. They pin the pages and the script to the game: the lockup and the CSS to the game's constants, the scene's path data and the craft's line art to `test/menu_scene.golden` (what the game's own functions printed), the loop and the plume to the same, the pages' words, the no-request rule, every link.
-- **Browser check:** `test/viewports.mjs` loads both pages at seven viewports from `file://` and over HTTP, plus a reduced-motion pass, and fails on anything clipped, off the page, overlapping the surface line, erroring or reaching outside the page - and on motion running under "reduce motion" or not running otherwise. It needs a Playwright-style runner; on this machine the browser-automation skill's: `node C:/Users/Lutz.KRETZSCHMAR/.claude/skills/browser-automation/browser.mjs about:blank --script test/viewports.mjs`. Read the screenshots it writes (`%TEMP%\scg-site-shots`) before calling a visual change done.
+- **Browser check:** `test/viewports.mjs` loads both pages at nine viewports from `file://` and over HTTP, plus a reduced-motion pass at every viewport, and fails on anything clipped, off the page, overlapping the surface line, erroring or reaching outside the page - and on motion running under "reduce motion" or not running otherwise. It needs a Playwright-style runner; on this machine the browser-automation skill's: `node C:/Users/Lutz.KRETZSCHMAR/.claude/skills/browser-automation/browser.mjs about:blank --script test/viewports.mjs`. Read the screenshots it writes (`%TEMP%\scg-site-shots`) before calling a visual change done.
 - **Regenerating from the game**, when the game changes (the command is in each script's header):
   1. `test/menu_scene_probe.gd` inside the game project with the Godot console build prints the game's values; save its lines as `test/menu_scene.golden`, then make the tests pass again.
   2. `node tools/gen-scene.mjs --write` replaces the marker-wrapped scenes in `index.html`.

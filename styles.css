@@ -126,14 +126,6 @@ body{
   margin:0 0 calc(22 * var(--u1));max-width:24em;
   font-size:max(14px,calc(17 * var(--u1)));line-height:1.6;color:var(--ink);
 }
-.btn{
-  display:inline-block;padding:calc(12 * var(--u1)) calc(18 * var(--u1));
-  border:1px solid var(--green);color:var(--green);
-  font:400 max(10px,calc(11 * var(--u1))) Michroma,system-ui,sans-serif;
-  letter-spacing:.2em;text-transform:uppercase;text-decoration:none;white-space:nowrap;
-  box-shadow:0 0 14px rgba(153,255,179,.22),inset 0 0 14px rgba(153,255,179,.08);
-}
-.btn:hover{background:rgba(153,255,179,.1)}
 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 /* Under the surface line, inside the moon: black rock over the fixed stars (the game's own
@@ -205,7 +197,6 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .kicker{margin-bottom:calc(5 * var(--u1))}
   .title{margin-bottom:calc(7 * var(--u1))}
   .pitch{margin-bottom:calc(9 * var(--u1));max-width:none;font-size:max(13px,calc(15 * var(--u1)))}
-  .btn{padding:calc(8 * var(--u1)) calc(12 * var(--u1))}
   .earth{width:clamp(56px,calc(100 * var(--u1)),96px);top:calc(12 * var(--u1))}
 }
 
@@ -226,7 +217,6 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .kicker{font-size:max(10px,calc(3.6 * var(--p)));letter-spacing:.18em;white-space:normal;margin-bottom:calc(3 * var(--p))}
   .title{font-size:max(22px,calc(8.6 * var(--p)));-webkit-text-stroke-width:max(1px,calc(.6 * var(--p)));margin-bottom:calc(2 * var(--p))}
   .pitch{font-size:max(14px,calc(4.6 * var(--p)));max-width:none;margin-bottom:calc(2.5 * var(--p))}
-  .btn{font-size:max(8px,calc(2.9 * var(--p)));letter-spacing:.14em;padding:max(8px,calc(3 * var(--p))) max(10px,calc(4 * var(--p)))}
   .below{padding-top:48px}
   .grid{grid-template-columns:1fr;gap:40px}
   .doc-page .mast{padding-top:calc(8 * var(--p))}

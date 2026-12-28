@@ -1,7 +1,7 @@
 // The browser check for the site (spec 2026-12-28-studio-site-design.md, §5.6). It loads the
 // home page at every viewport below from file:// AND over HTTP (a static server this script
-// starts itself), and the privacy page at the same seven; plus a reduced-motion pass on the
-// home page at two of them from both. It fails - naming the pass - when a part of the first
+// starts itself), and the privacy page at the same nine; plus a reduced-motion pass on the
+// home page at every one of them from both. It fails - naming the pass - when a part of the first
 // screen leaves the viewport, the pad or the still craft is cropped away, the game block
 // reaches the surface line, the horizon does not span the width, anything scrolls sideways,
 // Michroma did not load, a console error or a failed request occurs, anything but the page's
@@ -94,7 +94,7 @@ function measure() {
   const mast = document.querySelector('.mast a');
   return {
     vw: innerWidth, vh: innerHeight, landscape: matchMedia('(orientation: landscape)').matches,
-    lock: box('.mast .lockup'), tag: box('.tag'), title: box('.title'), pitch: box('.pitch'), btn: box('.btn'), earth: box('.earth'),
+    lock: box('.mast .lockup'), tag: box('.tag'), title: box('.title'), pitch: box('.pitch'), earth: box('.earth'),
     game: box('.game'), doc: box('.doc'), craft, transform, pad, groundTop, frame,
     fontLoaded: [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Michroma' && f.status === 'loaded'),
     lit, shimmer: document.querySelector('.mast .lockup').style.opacity,
@@ -132,7 +132,7 @@ async function check(page, base, name, w, h, reducedMotion) {
     const outside = requested.filter((u) => !u.startsWith(base));
     if (outside.length) failures.push(`${label}: requests outside the page: ${outside.join(' | ')}`);
     if (name === 'index.html') {
-      for (const [part, b] of [['lockup', g.lock], ['tag', g.tag], ['title', g.title], ['pitch', g.pitch], ['button', g.btn], ['Earth', g.earth]]) {
+      for (const [part, b] of [['lockup', g.lock], ['tag', g.tag], ['title', g.title], ['pitch', g.pitch], ['Earth', g.earth]]) {
         if (!inside(b, 4)) failures.push(`${label}: the ${part} leaves the viewport (${b && b.join(', ')})`);
       }
       if (!g.pad || g.pad[0] < 0 || g.pad[2] > g.vw || g.pad[3] > g.vh) failures.push(`${label}: the pad is cropped (${g.pad && g.pad.join(', ')})`);

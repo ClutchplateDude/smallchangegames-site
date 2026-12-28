@@ -57,8 +57,7 @@ test('the page says what the design says, as text', () => {
   assert.equal(text(/<p class="kicker">(.*?)<\/p>/.exec(html)[1]), 'Our first game · Coming Soon...');
   assert.equal(text(/<h1 class="title"[^>]*>(.*?)<\/h1>/.exec(html)[1]), 'Lunar Commander');
   assert.equal(text(/<p class="pitch">(.*?)<\/p>/.exec(html)[1]), 'A lunar lander where every drop of fuel counts. Steady hands, soft landings. Coming to iPhone, Android and PC.');
-  const btn = /<a class="btn" href="([^"]+)">([^<]+)<\/a>/.exec(html);
-  assert.deepEqual([btn[1], btn[2]], ['mailto:lutz@smallchangegames.com', 'lutz@smallchangegames.com']);
+  assert.doesNotMatch(html, /class="btn"/, 'no button on the first screen; the address is in About us');
   assert.deepEqual([...html.matchAll(/<li>(.*?)<\/li>/g)].map((m) => text(m[1])), [
     'Fly your lander down to the moon’s surface and touch down gently, before the fuel runs out.',
     'Missions grow harder as you go, with transports, refueling and more.',
@@ -124,7 +123,7 @@ test('the privacy page carries Appendix A: its headings in order, no TODO as tex
 });
 
 test('the stylesheet lays out both pages and keeps motion optional', () => {
-  for (const s of ['.mast', '.hero', '.scene', '.earth', '.game', '.kicker', '.title', '.pitch', '.btn', '.below', '.grid', '.sec', '.site-foot',
+  for (const s of ['.mast', '.hero', '.scene', '.earth', '.game', '.kicker', '.title', '.pitch', '.below', '.grid', '.sec', '.site-foot',
                    '.doc-page .mast', '.doc h1', '.doc h2', '.updated', '.doc a', 'orientation: portrait', 'max-height: 560px', 'prefers-reduced-motion',
                    'min-height:100svh', 'background:#000', '.mast a', 'outline:']) assert.ok(css.includes(s), s);
   assert.ok(/\.scene\[data-frame="portrait"\]\{display:none\}/.test(css), 'the portrait scene shows only held upright');

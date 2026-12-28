@@ -232,6 +232,13 @@ The page's full text is in the draft; the builder copies it from there (the owne
 - The parked page's own follow-ups: a WOFF2 subset of Michroma, a PNG Apple touch icon, device-pixel-exact scanlines.
 - Deployment: upload `index.html`, `privacy.html`, `styles.css`, `site.js`, `fonts/` and `img/`.
 
+**Amendments after the build (2026-12-28, in use):**
+
+- The contact button left the first screen - the owner's call; the address stays in *About us*. §2's "and the contact email" and §5.1's game block read without it; the `.btn` styles and the tests' pins went with it.
+- *About the game*'s lines are the owner's wording, changed in use: 40 hand crafted missions, daily runs for a highscore per day, transports and refueling as the missions grow, medals beside the leaderboard scores (§5.1).
+- Two of the policy's open facts are decided and written into the page (§5.5): flight data under a device ID only, online functionality opt-in, the best flight on each mission kept as a replay, cheating may cost a leaderboard entry. The age-rating comment remains. Appendix A is the draft as it shipped on the first day; `privacy.html` is the record.
+- The host is confirmed: GitHub Pages, publishing `main` at smallchangegames.com - a merge is the deploy, about a minute to live. The deployment line above is done.
+
 ## Appendix A. The privacy page's text, as it ships
 
 The draft's wording with §5.5's edits applied. Each `<!-- TODO -->` is an HTML comment at that place, never visible text. Links are marked; headings are `<h2>`.

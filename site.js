@@ -134,6 +134,29 @@
     return { tri: [[-0.5, 1.5], [0.5, 1.5], [0, 1.5 + length]], fill: lit(SCENE.PLUME_FILL), edge: lit(SCENE.PLUME_EDGE), edgeW: SCENE.PLUME_EDGE_W };
   }
 
+  function fmt2(v) { return String(Math.round(v * 100) / 100); }
+  function rgba(c) { return 'rgba(' + Math.round(c[0] * 255) + ',' + Math.round(c[1] * 255) + ',' + Math.round(c[2] * 255) + ',' + c[3] + ')'; }
+
+  // Puts one craft on the page at loop time `at` with its plume at `tick`: the group's
+  // transform and opacity, then the plume - its points in design px in the shifted frame,
+  // both colours at the tick's glow - hidden whenever the engine is off.
+  function poseCraft(craft, at, tick) {
+    var s = attract_state(at, craft.frame), px = SCENE.PX_PER_M;
+    craft.group.setAttribute('transform', 'translate(' + fmt2(s.x) + ' ' + fmt2(s.y) + ') rotate(' + fmt2(s.angle * 180 / Math.PI) + ')');
+    craft.group.setAttribute('opacity', fmt2(s.alpha));
+    var plume = craft.plume;
+    if (s.throttle <= 0.02) {
+      plume.setAttribute('visibility', 'hidden');
+      return;
+    }
+    var p = plume_draw(tick, s.throttle), pts = [];
+    for (var i = 0; i < p.tri.length; i++) pts.push(fmt2(p.tri[i][0] * px) + ',' + fmt2((p.tri[i][1] + SCENE.BOOSTER_DY) * px));
+    plume.setAttribute('visibility', 'visible');
+    plume.setAttribute('points', pts.join(' '));
+    plume.setAttribute('fill', rgba(p.fill));
+    plume.setAttribute('stroke', rgba(p.edge));
+  }
+
   // Star i's base x on a view `width` wide, without the drift.
   function strideX(i, width) { return ((i * STARFIELD.X_STRIDE) % 1) * width; }
 
@@ -150,13 +173,14 @@
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   }
 
-  // Draws the starfield on `opts.canvas` and the shimmer on `opts.targets`,
-  // frame by frame through `opts.raf` - or exactly once under
-  // `opts.reducedMotion`. `opts.now()` is seconds, `opts.size()` the CSS size
-  // of the view, `opts.dpr()` its device pixel ratio. Returns { resize }.
+  // Draws the starfield on `opts.canvas`, the shimmer on `opts.targets` and the craft of each
+  // `opts.crafts` entry ({ group, plume, frame }) through the menu's loop, frame by frame
+  // through `opts.raf` - or exactly once under `opts.reducedMotion`, which never moves a
+  // craft. `opts.now()` is seconds, `opts.size()` the CSS size of the view, `opts.dpr()` its
+  // device pixel ratio. Returns { resize }.
   function start(opts) {
     var canvas = opts.canvas, ctx = canvas.getContext('2d');
-    var targets = opts.targets || [];
+    var targets = opts.targets || [], crafts = opts.crafts || [];
     var yf = [], phase = [], rate = [];
     for (var i = 0; i < STARFIELD.COUNT; i++) {
       yf.push(hash01(STARFIELD.SKY_SEED, STARFIELD.Y_SALT, i));
@@ -179,6 +203,9 @@
       if (!opts.reducedMotion) {
         var a = shimmer_at(t);
         for (var k = 0; k < targets.length; k++) targets[k].style.opacity = a;
+        // the loop starts at load; the plume's tick runs 60 a second on the page's clock
+        var at = ((t % LOOP.LOOP) + LOOP.LOOP) % LOOP.LOOP, tick = Math.floor(t * 60);
+        for (var c = 0; c < crafts.length; c++) poseCraft(crafts[c], at, tick);
       }
     }
     function resize() {
@@ -200,18 +227,25 @@
     hash01: hash01, STARFIELD: STARFIELD, SHIMMER: SHIMMER,
     shimmer_at: shimmer_at, star_positions: star_positions, start: start,
     LOOP: LOOP, SCENE: SCENE, FRAMES: FRAMES, STILL_AT: STILL_AT,
-    rest_y: rest_y, attract_state: attract_state, plume_glow: plume_glow, plume_draw: plume_draw,
+    rest_y: rest_y, attract_state: attract_state, plume_glow: plume_glow, plume_draw: plume_draw, poseCraft: poseCraft,
   };
   if (typeof module === 'object' && module.exports) module.exports = SCG;
 
-  // The page: the canvas behind the lockup, the shimmer on the lockup, the tag
-  // and the line; once under "reduce motion", the window's resizes followed.
+  // The page: the canvas behind everything, the shimmer on the masthead's lockup, the tag and
+  // the title, the craft of every scene through the loop; once under "reduce motion" (the
+  // craft's baked still pose stays), the window's resizes followed.
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     var canvas = document.getElementById('stars');
     if (canvas && canvas.getContext) {
+      var crafts = [], scenes = [].slice.call(document.querySelectorAll('.scene[data-frame]'));
+      for (var s = 0; s < scenes.length; s++) {
+        var group = scenes[s].querySelector('.craft'), plume = scenes[s].querySelector('.plume');
+        if (group && plume) crafts.push({ group: group, plume: plume, frame: scenes[s].getAttribute('data-frame') });
+      }
       var api = start({
         canvas: canvas,
-        targets: [].slice.call(document.querySelectorAll('.lockup, .tag, .soon')),
+        targets: [].slice.call(document.querySelectorAll('.mast .lockup, .tag, .title')),
+        crafts: crafts,
         reducedMotion: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
         raf: function (f) { window.requestAnimationFrame(f); },
         now: function () { return (window.performance && performance.now ? performance.now() : Date.now()) / 1000; },

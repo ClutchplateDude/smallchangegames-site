@@ -147,3 +147,41 @@ test('plume_glow and plume_draw are the game\'s, tick for tick', () => {
     assert.equal(d.edgeW, p.edgeW);
   }
 });
+
+// --- the craft on the page: start() poses it through the loop ---
+
+const fakeEl = () => { const attrs = {}; return { attrs, setAttribute(k, v) { attrs[k] = v; } }; };
+
+test('poseCraft writes the game\'s pose - transform, opacity and plume - and hides the plume at rest', () => {
+  const group = fakeEl(), plume = fakeEl();
+  site.poseCraft({ group, plume, frame: 'landscape' }, site.STILL_AT, 3);
+  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)');
+  assert.equal(group.attrs.opacity, '1');
+  assert.equal(plume.attrs.visibility, 'visible');
+  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,85.19');
+  assert.ok(/^rgba\(\d+,\d+,\d+,0\.9\)$/.test(plume.attrs.fill) && /^rgba\(\d+,\d+,\d+,0\.95\)$/.test(plume.attrs.stroke), plume.attrs.fill + ' ' + plume.attrs.stroke);
+  site.poseCraft({ group, plume, frame: 'landscape' }, 10, 3);
+  assert.equal(group.attrs.transform, 'translate(890 624.06) rotate(0)');
+  assert.equal(plume.attrs.visibility, 'hidden');
+  site.poseCraft({ group, plume, frame: 'landscape' }, 0.4, 0);
+  assert.equal(group.attrs.transform, 'translate(700 110) rotate(-22.92)');
+  assert.equal(group.attrs.opacity, '0.5');
+  const pg = fakeEl(), pp = fakeEl();
+  site.poseCraft({ group: pg, plume: pp, frame: 'portrait' }, 10, 3);
+  assert.equal(pg.attrs.transform, 'translate(390 1124.06) rotate(0)');
+});
+
+test('start never poses the craft under reduced motion; with motion every frame poses it at the loop\'s time, wrapping', () => {
+  const still = fakeEl(), stillPlume = fakeEl();
+  site.start({ canvas: fakeCanvas().canvas, targets: [], crafts: [{ group: still, plume: stillPlume, frame: 'landscape' }], reducedMotion: true, raf: () => {}, now: () => 0, size: () => [1280, 720], dpr: () => 1 });
+  assert.equal(still.attrs.transform, undefined, 'no pose written without motion');
+  const group = fakeEl(), plume = fakeEl(); let frame = null, t = 0;
+  site.start({ canvas: fakeCanvas().canvas, targets: [], crafts: [{ group, plume, frame: 'landscape' }], reducedMotion: false, raf: (f) => { frame = f; }, now: () => t, size: () => [1280, 720], dpr: () => 1 });
+  t = 6.2; frame();
+  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)');
+  assert.equal(plume.attrs.points, '-14.4,23.04 14.4,23.04 0,86.11');
+  t = 10.5; frame();
+  assert.equal(plume.attrs.visibility, 'hidden', 'at rest the engine is off');
+  t = 6.2 + 13.1; frame();
+  assert.equal(group.attrs.transform, 'translate(889.45 443.11) rotate(-0.47)', 'the loop wraps');
+});

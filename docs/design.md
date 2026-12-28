@@ -1,5 +1,7 @@
 # Small Change Games website: the parked "Coming Soon" page
 
+> The parked page this record describes grew into the studio's site on 2026-12-28: `docs/superpowers/specs/2026-12-28-studio-site-design.md`. §5.2 and §5.5 below describe the page as it was; the look (§5.3, §5.4) still holds and now sits under a masthead, a hero and two more pages' worth of layout.
+
 **Date:** 2026-12-14
 **Issue:** #361
 **Status:** approved in conversation. The owner approved the mockup and the approach in the brainstorm round ("this is good, go ahead and build it", 2026-12-14). The owner's decisions (§6) and the builder's calls (§7) are listed separately for review.
